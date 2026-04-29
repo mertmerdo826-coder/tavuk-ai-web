@@ -8,18 +8,20 @@ st.markdown("<style>.stApp {background-color: #0e1117;}</style>", unsafe_allow_h
 st.title("🐔 TavukAI - Merthan Tech")
 st.write("Sistem çevrimiçi, patron emrinde!")
 
-# API Ayarı
-ANAHTAR = "genai.configure(api_key=st.secrets["GOOGLE_API_KEY"])"
-genai.configure(api_key=ANAHTAR)
+# --- GÜVENLİ API AYARI (SECRETS) ---
+try:
+    # Anahtarı gizli kasadan alıyoruz
+    genai.configure(api_key=st.secrets["GOOGLE_API_KEY"])
+except Exception as e:
+    st.error("Hata: API Anahtarı bulunamadı! Lütfen Streamlit Secrets kısmına GOOGLE_API_KEY ekle.")
 
 # OTOMATİK MODEL BULUCU (404 SAVAR)
 @st.cache_resource
 def model_getir():
     try:
-        # Önce senin sistemde hangi modeller var ona bakıyoruz
+        # Önce sistemdeki modelleri tara
         for m in genai.list_models():
             if 'generateContent' in m.supported_generation_methods:
-                # Flash modelini bulursan onu al, bulamazsan ilk çalışanı al
                 if 'flash' in m.name:
                     return genai.GenerativeModel(m.name)
         return genai.GenerativeModel('gemini-pro')
@@ -42,9 +44,10 @@ if prompt := st.chat_input("Gıdaklat patron..."):
 
     with st.chat_message("assistant"):
         try:
-            full_prompt = f"Sen TavukAI'sın. Merthan Tech yapımıdır. Kısa cevap ver. Soru: {prompt}"
+            # TavukAI kişiliği
+            full_prompt = f"Sen TavukAI'sın. Merthan Tech yapımıdır. Tavuk gibi davranma ama her cevabın sonuna guk guk ekle. Kısa cevap ver. Soru: {prompt}"
             response = model.generate_content(full_prompt)
             st.markdown(response.text)
             st.session_state.messages.append({"role": "assistant", "content": response.text})
         except Exception as e:
-            st.error(f"Google yine inat etti ama biz çözeceğiz. Hata: {e}")
+            st.error(f"Bir sorun çıktı patron. Hata: {e}")
