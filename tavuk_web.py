@@ -9,7 +9,7 @@ st.title("🐔 TavukAI - Merthan Tech")
 st.write("Sistem çevrimiçi, patron emrinde!")
 
 # API Ayarı
-ANAHTAR = "AIzaSyBu0CS_wUi8ROc6T-_-9kAkz-8_QO_wV8o"
+ANAHTAR = "genai.configure(api_key=st.secrets["GOOGLE_API_KEY"])"
 genai.configure(api_key=ANAHTAR)
 
 # OTOMATİK MODEL BULUCU (404 SAVAR)
